@@ -66,7 +66,7 @@ function mul(a, b) {
   return trim(c);
 }
 const equal = (a, b) => a.length === b.length && a.every((q, i) => q.eq(b[i]));
-function normalize(s) {
+export function normalize(s) {
   return s
     .replace(/X/g, 'x')
     .replace(/[−–]/g, '-')
@@ -345,7 +345,20 @@ const proportional = (a, b) =>
     a.map((q) => q.div(a.at(-1))),
     b.map((q) => q.div(b.at(-1))),
   );
-export function compare(before, after) {
+// Only show a concrete difference for finite sets of rational roots.
+// Irrational pairs are represented by polynomial keys, never learner-facing text.
+function changedRoots(a, b) {
+  if (a.kind !== 'finite' || b.kind !== 'finite' ||
+      [...a.values, ...b.values].some((root) => root.startsWith('quadratic:')))
+    return '';
+  const changes = [];
+  for (const [label, from, to] of [['Lost', a, b], ['Added', b, a]]) {
+    const roots = without(from.values, new Set(to.values));
+    if (roots.length) changes.push(label + ' x = ' + roots.join(', ') + '.');
+  }
+  return changes.join(' ');
+}
+export function compare(before, after, { showRoots = true } = {}) {
   try {
     const a = readLine(before),
       b = readLine(after);
@@ -387,7 +400,9 @@ export function compare(before, after) {
           ? 'Both lines have the same real solution set.'
           : 'Both expressions have the same real domain and agree exactly on it.'
         : eq1
-          ? 'The real solution set changed. Check signs, both sides, and whether any solutions were added or lost.'
+          ? 'The real solution set changed. ' +
+            ((showRoots && changedRoots(a.solution, b.solution)) ||
+              'Check signs, both sides and any solutions added or lost.')
           : sameDomain
             ? 'The expressions are not equal. Check distribution, coefficients and arithmetic.'
             : 'The real domain changed. Keep the original divisor or carry forward rational exclusions with “where x != 1”.',

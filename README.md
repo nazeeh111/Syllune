@@ -2,7 +2,7 @@
 
 Write by hand, check supported math steps, and practice the step that needs another look. Syllune keeps your notebook, editable transcript and exact-check feedback together.
 
-[Open the current studio](https://nazeeh111.github.io/Syllune/) · [Run current source](#start-in-seconds) · [Checking guide](docs/CHECKING.md) · [Privacy and recovery](docs/PRIVACY.md)
+[Open the hosted studio](https://nazeeh111.github.io/Syllune/) · [Run current source](#start-in-seconds) · [Checking guide](docs/CHECKING.md) · [Privacy and recovery](docs/PRIVACY.md)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/presentation/journey-mobile.png">
@@ -85,7 +85,9 @@ Syllune supports exact rational arithmetic, polynomial expressions in **x** thro
 x = 4
 ```
 
-Both transitions hold. Changing the second line to `2x = 20` flags that line. `x^2 = 4` followed only by `x = 2` flags a lost solution; use `x = -2 or x = 2`.
+Both transitions hold. In this checkout, changing the second line to `2x = 20` shows exactly what changed. The margin reports **Lost x = 4. Added x = 10.** For `x^2 = 4` followed by `x = 2`, it identifies the missing root `-2`. Try `x = -2 or x = 2` to keep both.
+
+**Practice goes one step further.** In the notebook, `1/3 + 1/6` and `3/6` have equal value. In a fraction exercise asking for lowest terms, `3/6` earns an invitation to finish. Entering `1/2` or `0.5` completes it. The unfinished step changes neither your history nor your next review. This behavior is covered by the [practice checks](tests/data.test.mjs) in this source tree.
 
 Simplifying `(x^2-1)/(x-1)` to `x+1` would add an input where the original was undefined. The margin flags that change. Choose **Edit step**, then write `x+1 where x != 1` to keep the domain.
 

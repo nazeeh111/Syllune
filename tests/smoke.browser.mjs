@@ -126,12 +126,20 @@ try {
   const prompt = await p.locator('#problem-prompt').innerText(),
     m = prompt.match(/Solve (\d+)x \+ (\d+) = (\d+)/);
   assert.ok(m);
-  await p.locator('#practice-answer').fill('x=' + (+m[3] - m[2]) / m[1]);
+  const answerField = p.locator('#practice-answer');
+  await answerField.fill(prompt.slice('Solve '.length));
+  await answerField.press('Enter');
+  assert.match(await p.locator('#practice-feedback').innerText(), /Equivalent so far/);
+  assert.equal(await answerField.evaluate((el) => el === document.activeElement), true);
+  await answerField.fill('x=' + (+m[3] - m[2]) / m[1]);
+  assert.equal(await p.locator('#practice-feedback').innerText(), '');
   await p.locator('#grade').click();
   assert.match(
     await p.locator('#practice-feedback').innerText(),
     /That clicks/,
   );
+  assert.equal(await answerField.evaluate((el) => el.readOnly), true);
+  await answerField.press('Enter');
   await p.locator('[data-view=progress]').click();
   assert.match(await p.locator('#progress-stats').innerText(), /100%/);
   await p.locator('#settings-button').click();

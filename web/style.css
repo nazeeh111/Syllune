@@ -761,6 +761,17 @@ textarea::placeholder {
     monospace;
   color: var(--ink);
 }
+#practice-instructions {
+  margin: 0 0 20px;
+  line-height: 1.6;
+  font-size: 15px;
+}
+#practice-feedback .step-result h3 {
+  margin: 0 0 8px;
+  font: 400 22px/1.25 Georgia, serif;
+}
+#practice-feedback .step-result p { font-size: 14px; }
+.step-result p { overflow-wrap: anywhere; }
 .practice-actions {
   display: flex;
   gap: 10px;

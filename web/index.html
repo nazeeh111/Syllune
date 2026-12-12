@@ -371,11 +371,8 @@ x = 4"
           <section id="practice-view" class="view" hidden>
             <div class="heading-row">
               <div>
-                <p class="eyebrow">SMALL REPS. LASTING CLARITY.</p>
-                <h1>Make it second nature.</h1>
-                <p class="subtitle">
-                  Practice one idea at a time. Let the understanding stick.
-                </p>
+                <h1>Practice</h1>
+                <p class="subtitle">Choose a topic. Try the problem, then check your answer.</p>
               </div>
             </div>
             <div id="topic-list" class="topic-list"></div>
@@ -386,13 +383,14 @@ x = 4"
                   ><span id="practice-index">01</span>
                 </div>
                 <h2 id="problem-prompt" tabindex="-1"></h2>
+                <p id="practice-instructions"></p>
                 <label for="practice-answer">Your answer</label
                 ><input
                   id="practice-answer"
                   autocomplete="off"
                   spellcheck="false"
                   maxlength="600"
-                  placeholder="x = ..."
+                  aria-describedby="practice-instructions"
                 />
                 <div class="practice-actions">
                   <button id="grade" class="button primary">
@@ -402,7 +400,7 @@ x = 4"
                     Next problem →
                   </button>
                 </div>
-                <div id="practice-feedback" aria-live="polite"></div>
+                <div id="practice-feedback" role="status" aria-atomic="true"></div>
                 <div id="hint-text" class="hint-text" hidden></div>
                 <details id="solution">
                   <summary>Show the worked solution</summary>
@@ -411,7 +409,7 @@ x = 4"
               </section>
               <aside class="practice-aside">
                 <span class="large-star" aria-hidden="true">∑</span>
-                <h2>Progress is a practice.</h2>
+                <h2>Review schedule</h2>
                 <p>
                   Hints help you get unstuck. Your practice history records real
                   answers, including corrections.

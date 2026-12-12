@@ -116,3 +116,12 @@ test('raw line bounds reject excess whitespace before splitting alternatives or 
   assert.equal(compare('x=1  OR  x=2', 'x^2-3x+2 = 0').status, 'correct');
   assert.equal(compare('x/x', '1  WHERE  x != 0').status, 'correct');
 });
+
+test('error messages show exact rational witnesses without guessing irrational roots', () => {
+  const { detail } = compare('2x+6=14', '2x=20');
+  assert.match(detail, /Lost x = 4/);
+  assert.match(detail, /Added x = 10/);
+  assert.match(compare('x^2=4', 'x=2').detail, /Lost x = -2/);
+  assert.match(compare('x^2=2', 'x=2').detail, /solution set changed/);
+  assert.doesNotMatch(compare('x^2=2', 'x=2').detail, /quadratic:/);
+});

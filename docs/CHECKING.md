@@ -28,6 +28,21 @@ In a rational equation, Syllune finds roots of the exact numerator after subtrac
 
 Syllune solves equations with exclusions through numerator degree 2. For degree 3–8 without exclusions, it verifies proportional equations. Other transformations stay unverified even when a more powerful solver could establish equivalence. Inequalities, systems, arbitrary functions and general calculus are outside the checker’s scope.
 
+## Practice and progress
+
+The notebook highlights rational roots lost or introduced between two finite solution sets. It leaves irrational pairs and infinite sets in words. Practice keeps those roots out of its error hints so you can try again.
+
+Practice first checks equivalence. When the value is right but the requested form is unfinished, you can revise without changing your score or review date. Unsupported input also stays out of history. A wrong answer records one attempt and leaves the field open for correction. A completed answer locks that problem until you choose another. Existing history is preserved.
+
+| Task | What to enter |
+| --- | --- |
+| Linear | A number, or an isolated value such as `x = 4` or `4 = x` |
+| Quadratic | Two isolated roots in either order, separated by ` or ` with spaces |
+| Fractions | A reduced fraction with positive integer terms or its exact decimal |
+| Expand or differentiate | Combine like terms. Use ordinary positive integer coefficients and powers, as in `x² + 3x + 2`. Term order and the multiplication sign before x are optional. |
+
+These are presentation checks for the five exercise generators. Equivalent answers in another notation can still need rewriting. The [STACK answer tests](https://docs.stack-assessment.org/en/Authoring/Answer_Tests/Form/) illustrate the distinction between algebraic equivalence and the form an exercise requests.
+
 ## Recognition
 
 Apple Vision returns candidates and bounding boxes from an image of the current page. Syllune never treats OCR confidence as a math verdict. Manual recognition presents editable text and requires a separate check action. Quiet reads may flag a possible issue in OCR-derived ink regions; those flags remain suggestions until you review the reading. Quiet reads never replace your existing transcript automatically. Images and ink remain unchanged. Uppercase X is accepted as x; inspect possible multiplication, signs, superscripts and split lines yourself.

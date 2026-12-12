@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { freshState, validateBackup, mergeBackup, loadState } from '../web/storage.js';
-import { makeProblem, gradeAnswer, scheduleReview } from '../web/practice.js';
+import { makeProblem, gradeAnswer, scheduleReview, topicForStep } from '../web/practice.js';
 test('new workspace has no invented activity', () => {
   const s = freshState();
   assert.equal(s.attempts.length, 0);
@@ -61,6 +61,7 @@ test('practice generators produce checkable correct and incorrect answers', () =
     for (let n = 0; n < 504; n++) {
       const p = makeProblem(topic, n);
       assert.equal(gradeAnswer(p, p.answer).status, 'correct', p.prompt);
+      assert.equal(gradeAnswer(p, p.base).status, 'unfinished', p.prompt);
       assert.equal(gradeAnswer(p, '123456').status, 'incorrect', p.prompt);
     }
 });
@@ -124,4 +125,32 @@ test('NotebookSession preserves last saved generation on failed write and refuse
   assert.throws(() => session.save(state), /Another tab/);
   assert.equal(raw, external);
   assert.equal(STORAGE_KEY, 'syllune.workspace.v1');
+});
+
+test('completion respects task form without requiring the answer key spelling', () => {
+  const mark = (topic, s) => gradeAnswer(makeProblem(topic, 1), s).status;
+  assert.equal(mark('quadratic', 'X=3 or X=−3'), 'correct');
+  assert.equal(mark('quadratic', 'x² = 9'), 'unfinished');
+  assert.equal(mark('quadratic', 'x=3'), 'incorrect');
+  assert.equal(mark('linear', '1'), 'correct');
+  assert.equal(mark('linear', '1 = x'), 'correct');
+  assert.equal(mark('linear', 'x=x or x=1'), 'incorrect');
+  assert.equal(mark('linear', '2x=2'), 'unfinished');
+  assert.equal(mark('fractions', '3 / 6'), 'unfinished');
+  assert.equal(mark('fractions', '0.5'), 'correct');
+  assert.equal(mark('fractions', '1 ÷ 2'), 'correct');
+  assert.equal(mark('expand', '1 + 2 * X + X²'), 'correct');
+  assert.equal(mark('expand', '1 + x + x + x²'), 'unfinished');
+  assert.equal(mark('expand', '(x + 1)^2'), 'unfinished');
+  assert.equal(mark('derivative', '1 + 6x'), 'correct');
+  assert.equal(mark('derivative', '6x + 2'), 'incorrect');
+  assert.equal(mark('derivative', 'sin(x)'), 'unverified');
+  assert.equal(mark('fractions', '1'.repeat(601)), 'unverified');
+});
+test('practice follows the problem in the failed transition', () => {
+  assert.equal(topicForStep('d/dx(x^2)', 'x'), 'derivative');
+  assert.equal(topicForStep('x²=4', 'x=2'), 'quadratic');
+  assert.equal(topicForStep('1/3 + 1/6', '2/9'), 'fractions');
+  assert.equal(topicForStep('(x+1)^2', 'x^2+1'), 'expand');
+  assert.equal(topicForStep('3x=6', 'x=3'), 'linear');
 });
