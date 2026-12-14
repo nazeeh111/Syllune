@@ -38,6 +38,8 @@ async function inspect(browser, width) {
   await p.evaluate(axe.source);
   const transcript = p.locator('#transcript');
   if (!await transcript.isVisible()) await p.locator('#transcript-editor > summary').press('Enter');
+  const inkButton = await p.locator('#recognize').boundingBox();
+  assert.ok(inkButton.width >= 44 && inkButton.height >= 44, JSON.stringify(inkButton));
   await transcript.fill('(x+2)(x+3)\n\nx²+6x+6\n0');
   await transcript.press('Control+Enter');
   await p.locator('.review-title:focus').waitFor();

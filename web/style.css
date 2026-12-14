@@ -592,12 +592,14 @@ p {
   margin-bottom: 7px;
 }
 .transcript-heading label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .transcript-heading .text-button {
-  font-size: 9px;
-  padding: 4px 0;
+  font-size: 13px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
 }
 textarea {
   width: 100%;
