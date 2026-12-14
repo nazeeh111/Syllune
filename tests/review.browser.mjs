@@ -36,10 +36,39 @@ async function inspect(browser, width) {
   assert.equal(response.status(), 200);
   assert.equal(await response.text(), await readFile(new URL('../web/index.html', import.meta.url), 'utf8'));
   await p.evaluate(axe.source);
+  const paper = p.locator('#paper-viewport');
+  await paper.scrollIntoViewIfNeeded();
+  const bounds = await paper.boundingBox();
+  await p.mouse.move(bounds.x + 36, bounds.y + 38);
+  await p.mouse.down();
+  await p.mouse.move(bounds.x + 84, bounds.y + 65, {steps:8});
+  await p.mouse.up();
+  assert.equal(await p.locator('#stroke-count').innerText(), '1 stroke');
+  await p.locator('#undo').press('Enter');
+  assert.equal(await p.locator('#stroke-count').innerText(), '0 strokes');
+  await p.locator('#redo').press('Enter');
+  assert.equal(await p.locator('#stroke-count').innerText(), '1 stroke');
+
   const transcript = p.locator('#transcript');
   if (!await transcript.isVisible()) await p.locator('#transcript-editor > summary').press('Enter');
   const inkButton = await p.locator('#recognize').boundingBox();
   assert.ok(inkButton.width >= 44 && inkButton.height >= 44, JSON.stringify(inkButton));
+  await transcript.fill('2x=4\nx=2');
+  await p.waitForFunction(() => document.getElementById('check-announcement')
+    .textContent.includes('1 verified transition'));
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'transcript');
+  for (const [source, expected] of [
+    ['(x^2-1)/(x-1) = 0\nx^2-1=0', /Added x = 1\..*divisor/],
+    ['(x^2-1)/(x^2-1)\n1', /domain changed/],
+    ['(x^2-2)/(x^2-2)\n1', /rational values/],
+  ]) {
+    await transcript.fill(source);
+    await transcript.press('Control+Enter');
+    await p.locator('.review-title:focus').waitFor();
+    assert.match(await p.locator('.step-result.incorrect').textContent(), expected);
+    assert.equal(await p.getByRole('button', {name:/Practice this idea/}).count(), 0);
+  }
+
   await transcript.fill('(x+2)(x+3)\n\nx²+6x+6\n0');
   await transcript.press('Control+Enter');
   await p.locator('.review-title:focus').waitFor();
@@ -80,6 +109,7 @@ async function inspect(browser, width) {
   assert.equal(await input.evaluate(field => field.readOnly), true);
   assert.deepEqual((await saved()).attempts.map(a => a.correct), [false,true]);
   await p.reload();
+  assert.equal(await p.locator('#stroke-count').innerText(), '1 stroke');
   assert.equal(await transcript.inputValue(), '(x+2)(x+3)\n\nx²+6x+6\n0');
   assert.deepEqual((await saved()).attempts.map(a => a.correct), [false,true]);
   assert.deepEqual(errors, []);

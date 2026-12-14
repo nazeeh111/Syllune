@@ -471,10 +471,12 @@ function runCheck({ focusResult = false } = {}) {
     };
     actions.append(edit);
     if (step.hint && step.status === 'incorrect') card.append(el('p', '', step.hint));
-    if (step.hint && step.status === 'incorrect' && step.witness?.kind !== 'domain') {
+    const related = i && step.status === 'incorrect'
+      ? topicForStep(steps[i - 1].line, step.line, step) : null;
+    if (related) {
       const practice = el('button', 'text-button', 'Practice this idea →');
       practice.onclick = () => {
-        topic = topicForStep(steps[i - 1].line, step.line);
+        topic = related;
         nextProblem();
         showView('practice');
         $('problem-prompt').focus();

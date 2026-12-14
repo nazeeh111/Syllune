@@ -38,6 +38,8 @@ An irrational exclusion, a pair that happens to agree on the small inputs or a d
 
 ## Practice and progress
 
+The kind of disagreement determines the guidance. When clearing a divisor introduces a root, check that candidate against the original restrictions. For example, `(x²-1)/(x-1) = 0` followed by `x²-1 = 0` adds the excluded root 1. The margin asks you to check the divisor. It withholds a generic two-root exercise. Irrational exclusions require retaining a divisor with the same zeros, since the written `where` list only accepts rational values. The presence of a numeric table never controls the practice action. Unsupported practice topics simply keep the step editable.
+
 The notebook highlights rational roots lost or introduced between two finite solution sets. It leaves irrational pairs and infinite sets in words. Practice keeps those roots out of its error hints so you can try again.
 
 Practice first checks equivalence. When the value is right but the requested form is unfinished, you can revise without changing your score or review date. Unsupported input also stays out of history. A wrong answer records one attempt and leaves the field open for correction. A completed answer locks that problem until you choose another. Existing history is preserved.

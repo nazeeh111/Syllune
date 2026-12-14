@@ -1,4 +1,4 @@
-const CACHE = 'syllune-v1.0.3-dev.1-practice-and-witnesses-r3';
+const CACHE = 'syllune-v1.0.3-dev.1-scoped-guidance';
 const ASSETS = [
   './',
   './index.html',

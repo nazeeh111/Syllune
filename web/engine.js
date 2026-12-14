@@ -310,7 +310,7 @@ function equation(s, lineExclusions) {
   const parts = s.split(ALTERNATIVE, 9);
   if (parts.length > 8) throw Error('Use at most 8 alternatives.');
   const solutions = new Set();
-  let identityExclusions = null;
+  let identityExclusions = null, restricted = lineExclusions.size > 0;
   for (const part of parts) {
     const sides = part.split('=');
     if (sides.length !== 2 || !sides.every((v) => v.trim()))
@@ -319,6 +319,7 @@ function equation(s, lineExclusions) {
       expression(sides[0]), opposite(expression(sides[1])),
     );
     const excluded = unite(difference.excluded, lineExclusions);
+    if (excluded.size) restricted = true;
     const r = roots(difference.numerator);
     if (r.kind === 'higher') {
       if (parts.length > 1)
@@ -336,8 +337,8 @@ function equation(s, lineExclusions) {
     }
   }
   return identityExclusions === null
-    ? { kind: 'finite', values: [...solutions].sort() }
-    : { kind: 'all', values: without(identityExclusions, solutions).sort() };
+    ? { kind: 'finite', values: [...solutions].sort(), restricted }
+    : { kind: 'all', values: without(identityExclusions, solutions).sort(), restricted };
 }
 const proportional = (a, b) =>
   a.length === b.length &&
@@ -432,8 +433,12 @@ export function compare(before, after, { showEvidence = true } = {}) {
           mul(a.numerator, b.denominator), mul(b.numerator, a.denominator),
         ));
     }
+    // Choose guidance from the symbolic comparison. An optional numeric
+    // example is neither the reason for the failure nor a routing decision.
+    const issue = ok ? null : issueKind(a, b, sameDomain, before, after);
     const witness = !ok && showEvidence && !eq1 ? discrepancy(a, b, sameDomain) : null;
     return {
+      ...(issue ? { issue } : {}),
       ...(witness ? { witness } : {}),
       status: ok ? 'correct' : 'incorrect',
       title: ok ? 'This step holds.' : 'This step changes the result.',
@@ -446,11 +451,12 @@ export function compare(before, after, { showEvidence = true } = {}) {
             ((showEvidence && changedRoots(a.solution, b.solution)) ||
               'Check signs, both sides and any solutions added or lost.')
           : sameDomain
-            ? 'The expressions are not equal. Check distribution, coefficients and arithmetic.'
-            : 'The real domain changed. Keep the original divisor or state the excluded inputs explicitly.',
-      hint: sameDomain
-        ? hint(before.split(RESTRICTION, 1)[0], after.split(RESTRICTION, 1)[0])
-        : domainHint(before, after, witness),
+            ? 'The expressions are not equal.'
+            : 'The real domain changed. Compare the original divisor and any written restrictions.',
+      hint: issue === 'domain' ? domainHint(before, after, witness)
+        : issue === 'irrational-domain'
+          ? 'Keep a divisor with the original excluded roots. The where clause can list only rational values.'
+          : guidance(issue, before),
     };
   } catch (e) {
     return {
@@ -461,15 +467,35 @@ export function compare(before, after, { showEvidence = true } = {}) {
     };
   }
 }
-function hint(a, b) {
-  if (a.includes('^2') && b.includes('=') && !b.includes('or'))
-    return 'A squared equation can have two roots. Did you keep both?';
-  if (a.includes('('))
-    return 'Distribute to every term inside the parentheses.';
-  if (a.includes('='))
-    return 'Apply the same operation to both sides, then recheck the signs.';
-  return 'Combine like terms and keep fraction arithmetic exact.';
+function issueKind(a, b, sameDomain, before, after) {
+  if (!sameDomain) {
+    const changed = [...without(a.excluded, b.excluded), ...without(b.excluded, a.excluded)];
+    return changed.some(x => x.startsWith('quadratic:')) ? 'irrational-domain' : 'domain';
+  }
+  if (a.solution?.restricted || b.solution?.restricted) return 'restricted-equation';
+  if (/d\/dx\(/.test(before + ' ' + after)) return 'derivative';
+  if (a.solution) return 'equation';
+  if (a.excluded.size || a.denominator.length > 1 || b.denominator.length > 1)
+    return 'rational-expression';
+  return 'expression';
 }
+
+function guidance(issue, before) {
+  switch (issue) {
+    case 'restricted-equation':
+      return 'Test each proposed root in the original equation. Exclude any value that makes its divisor zero or violates a written restriction.';
+    case 'derivative':
+      return 'Apply the power rule to each term. Multiply by the exponent, then reduce it by one. Constants differentiate to zero.';
+    case 'equation':
+      return 'Substitute proposed roots into the original equation. Check for both missing and extra solutions.';
+    case 'rational-expression':
+      return 'Compare both expressions on their shared domain. Check the denominators before combining fractions.';
+    case 'expression':
+      if (before.includes('/') && !/x/i.test(before)) return 'Try a common denominator and check the numerators.';
+      return 'Check each coefficient and sign after multiplying out any parentheses.';
+  }
+}
+
 export function checkWork(text) {
   const lines = text
     .split('\n')

@@ -105,13 +105,13 @@ Simplifying `(x^2-1)/(x-1)` to `x+1` would add an input where the original was u
 
 ## Keep your work portable
 
-Use **Settings & backups → Export backup** before clearing browser data or changing devices. Import adds copies of notebooks and retains existing notebooks. PNG export contains ink and images; Print / PDF uses the current page. Hosted and local studios have separate browser storage. Private browsing and storage quotas can limit persistence. See [privacy and recovery](docs/PRIVACY.md).
+Use **Settings & backups → Export backup** before clearing browser data or changing devices. Import adds copies of notebooks and fills in missing review dates. Current notebooks and any existing review schedule for the same topic take priority. PNG export contains ink and images; Print / PDF uses the current page. Hosted and local studios have separate browser storage. Private browsing and storage quotas can limit persistence. See [privacy and recovery](docs/PRIVACY.md).
 
 The workflow GIF and local OCR/tutor captures above were recorded in 1.0.0. The 1.0.3-dev.1 notebook captures predate the substitution table and practice feedback changes. Earlier 1.0.1 images remain available.
 
 ## Develop and verify
 
-The hosted [review journey](tests/review.browser.mjs) uses fresh synthetic notebooks. It checks the keyboard route from a counterexample to expansion practice, repeats an incorrect submission, corrects the answer, reloads and reads back the retained attempts. The seven-day `syllune-review` artifact contains notebook and practice views at 320, 390, 768 and 1440 pixels. Automated axe checks complement manual review of the ink and typed routes.
+The hosted [review journey](tests/review.browser.mjs) uses fresh synthetic notebooks. At four widths it draws a stroke, tests undo and redo, checks quiet feedback without moving focus, follows the keyboard route from a counterexample to expansion practice, repeats an incorrect submission, corrects the answer, reloads and reads back the retained attempts. The seven-day `syllune-review` artifact contains notebook and practice views at 320, 390, 768 and 1440 pixels. Automated axe checks complement manual review of the ink and typed routes.
 
 <p align="center"><a href="https://github.com/nazeeh111/Syllune/actions/workflows/release.yml"><img src="https://github.com/nazeeh111/Syllune/actions/workflows/release.yml/badge.svg" alt="Verification and deployment status"></a> <img src="https://img.shields.io/badge/license-MIT-2249b6" alt="MIT license"> </p>
 

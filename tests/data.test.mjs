@@ -173,3 +173,41 @@ test('form checks allow explicit coefficients but no duplicate powers or leaked 
   assert.equal(gradeAnswer(fraction, '03/06').status, 'unfinished');
   assert.doesNotMatch(gradeAnswer(makeProblem('quadratic', 0), 'x=2').detail, /Lost x|Added x/);
 });
+
+test('practice follows the diagnosed issue independently of numeric evidence', async () => {
+  const {compare} = await import('../web/engine.js');
+  for (const [before, after] of [
+    ['(x²-1)/(x-1) = 0', 'x²-1 = 0'],
+    ['(x²-1)/(x²-1)', '1'],
+    ['(x²-2)/(x²-2)', '1'],
+    ['1/(x+1)', '2/(x+1)'],
+  ]) {
+    for (const showEvidence of [true, false]) {
+      const result = compare(before, after, {showEvidence});
+      assert.equal(topicForStep(before, after, result), null);
+      assert.doesNotMatch(result.hint, /keep both|distribute/i);
+    }
+  }
+  const lost = compare('(x²-1)/(x-1) = 0', 'x²-1 = 0');
+  assert.match(lost.detail, /Added x = 1/);
+  assert.match(lost.hint, /divisor/);
+  const irrational = compare('(x²-2)/(x²-2)', '1');
+  assert.equal(irrational.witness, undefined);
+  assert.match(irrational.hint, /Keep a divisor.*only rational/);
+  const derivative = compare('d/dx(3x²)', '3x');
+  assert.match(derivative.hint, /power rule/);
+  assert.doesNotMatch(derivative.detail + derivative.hint, /distribut/i);
+  assert.equal(topicForStep('d/dx(3x²)', '3x', derivative), 'derivative');
+});
+
+test('a historical backup restores absent review dates and preserves an existing local schedule', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const old = validateBackup(await readFile(new URL('../docs/presentation/worked-notebook.json', import.meta.url), 'utf8'));
+  assert.ok(old.reviews.linear);
+  const imported = mergeBackup(freshState(), old);
+  assert.deepEqual(imported.reviews.linear, old.reviews.linear);
+  assert.equal(imported.notebooks.at(-1).pages.some(page => page.strokes.length === 26), true);
+  const existing = freshState();
+  existing.reviews.linear = {level:4,due:12345};
+  assert.deepEqual(mergeBackup(existing, old).reviews.linear, existing.reviews.linear);
+});

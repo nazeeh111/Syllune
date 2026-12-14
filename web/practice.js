@@ -14,9 +14,11 @@ export const INSTRUCTIONS = {
   derivative: 'Write the resulting polynomial with like terms combined.',
 };
 
-export function topicForStep(before, after) {
+export function topicForStep(before, after, result = compare(before, after)) {
+  if (result.status !== 'incorrect') return null;
+  if (result.issue === 'derivative') return 'derivative';
+  if (result.issue !== 'expression' && result.issue !== 'equation') return null;
   const lines = [before, after].map(line => normalize(line).split(/\swhere\s/i, 1)[0]);
-  if (lines.some(line => line.includes('d/dx'))) return 'derivative';
   if (lines[0].includes('=')) {
     const quadratic = lines.some(line => {
       if (/\sor\s/i.test(line)) return true;
