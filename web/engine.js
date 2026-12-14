@@ -358,7 +358,47 @@ function changedRoots(a, b) {
   }
   return changes.join(' ');
 }
-export function compare(before, after, { showRoots = true } = {}) {
+// The symbolic comparison decides the verdict first. A substitution can
+// illustrate a disagreement, never establish equality by sampling.
+function discrepancy(a, b, sameDomain) {
+  if (!sameDomain) {
+    for (const x of unite(a.excluded, b.excluded)) {
+      if (x.startsWith('quadratic:') || a.excluded.has(x) === b.excluded.has(x)) continue;
+      const domain = (line) => line.excluded.has(x) ? 'Excluded' : 'Allowed';
+      return { kind: 'domain', x, before: domain(a), after: domain(b) };
+    }
+    return null;
+  }
+  // Look for a small, useful input away from every cancellation hole.
+  for (let i = 0; i <= 16; i++) {
+    const x = new Q(BigInt(i % 2 ? (i + 1) / 2 : -i / 2));
+    if (a.excluded.has(x.str()) || b.excluded.has(x.str())) continue;
+    const evaluate = (p) => p.reduceRight((v, q) => v.mul(x).add(q), ZERO);
+    const value = (line) => evaluate(line.numerator).div(evaluate(line.denominator));
+    try {
+      const first = value(a), second = value(b);
+      if (!first.eq(second))
+        return { kind: 'value', x: x.str(), before: first.str(), after: second.str() };
+    } catch {
+      // A display calculation can exceed the bounded rational representation.
+      // Continue looking without changing the already established verdict.
+    }
+  }
+  return null;
+}
+
+function domainHint(before, after, witness) {
+  if (witness?.before === 'Excluded') {
+    const suffix = RESTRICTION.test(after) ? `, ${witness.x}` : ` where x != ${witness.x}`;
+    // A single missing hole need not be the only error. Test the complete
+    // proposed line before suggesting a repair. Evidence is off on this pass.
+    if (compare(before, after + suffix, { showEvidence: false }).status === 'correct')
+      return `Add “${suffix.trim()}” at the end of this step to keep the original domain.`;
+  }
+  return 'Find the inputs excluded by each original denominator and any stated restrictions.';
+}
+
+export function compare(before, after, { showEvidence = true } = {}) {
   try {
     const a = readLine(before),
       b = readLine(after);
@@ -392,7 +432,9 @@ export function compare(before, after, { showRoots = true } = {}) {
           mul(a.numerator, b.denominator), mul(b.numerator, a.denominator),
         ));
     }
+    const witness = !ok && showEvidence && !eq1 ? discrepancy(a, b, sameDomain) : null;
     return {
+      ...(witness ? { witness } : {}),
       status: ok ? 'correct' : 'incorrect',
       title: ok ? 'This step holds.' : 'This step changes the result.',
       detail: ok
@@ -401,14 +443,14 @@ export function compare(before, after, { showRoots = true } = {}) {
           : 'Both expressions have the same real domain and agree exactly on it.'
         : eq1
           ? 'The real solution set changed. ' +
-            ((showRoots && changedRoots(a.solution, b.solution)) ||
+            ((showEvidence && changedRoots(a.solution, b.solution)) ||
               'Check signs, both sides and any solutions added or lost.')
           : sameDomain
             ? 'The expressions are not equal. Check distribution, coefficients and arithmetic.'
-            : 'The real domain changed. Keep the original divisor or carry forward rational exclusions with “where x != 1”.',
+            : 'The real domain changed. Keep the original divisor or state the excluded inputs explicitly.',
       hint: sameDomain
         ? hint(before.split(RESTRICTION, 1)[0], after.split(RESTRICTION, 1)[0])
-        : 'Find the values that make each original denominator zero.',
+        : domainHint(before, after, witness),
     };
   } catch (e) {
     return {

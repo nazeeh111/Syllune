@@ -15,10 +15,21 @@ export const INSTRUCTIONS = {
 };
 
 export function topicForStep(before, after) {
-  const pair = normalize(before + ' ' + after);
-  if (pair.includes('d/dx')) return 'derivative';
-  if (pair.split(/\swhere\s/i, 1)[0].includes('='))
-    return /\^\s*2/.test(pair) ? 'quadratic' : 'linear';
+  const lines = [before, after].map(line => normalize(line).split(/\swhere\s/i, 1)[0]);
+  if (lines.some(line => line.includes('d/dx'))) return 'derivative';
+  if (lines[0].includes('=')) {
+    const quadratic = lines.some(line => {
+      if (/\sor\s/i.test(line)) return true;
+      const [left, right] = line.split('=');
+      try {
+        return parsePolynomial(`(${left})-(${right})`).length === 3;
+      } catch {
+        return /\^\s*2/.test(line);
+      }
+    });
+    return quadratic ? 'quadratic' : 'linear';
+  }
+  const pair = lines.join(' ');
   return pair.includes('/') && !pair.includes('x') ? 'fractions' : 'expand';
 }
 
@@ -90,9 +101,11 @@ export function makeProblem(topic, seed = Math.floor(Math.random() * 1e9)) {
 // Check form only *after* exact equivalence so unsupported syntax stays unverified.
 function finished(p, input) {
   const value = normalize(input).replace(/\s+/g, '');
-  if (p.topic === 'fractions')
-    return !value.includes('/') ? /^\+?(?:\d+\.?\d*|\.\d+)$/.test(value)
-      : value.replace(/^\+/, '') === p.answer;
+  if (p.topic === 'fractions') {
+    if (!value.includes('/')) return /^\+?(?:\d+\.?\d*|\.\d+)$/.test(value);
+    const terms = value.match(/^\+?(\d+)\/(\d+)$/);
+    return !!terms && `${BigInt(terms[1])}/${BigInt(terms[2])}` === p.answer;
+  }
   if (p.topic === 'linear' || p.topic === 'quadratic') {
     const sides = value.split(/or/i);
     return sides.length === (p.topic === 'linear' ? 1 : 2) && sides.every((side) => {
@@ -101,11 +114,18 @@ function finished(p, input) {
       return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:\/[+-]?\d+)?$/.test(number);
     });
   }
-  // Expansion and derivative tasks generate positive integer monomials.
-  // Compare the terms in any order and accept either 2x or 2*x.
-  const terms = (s) => s.replace(/\s+|\*(?=x)/g, '').replace(/^\+/, '')
-    .split('+').sort().join('+');
-  return terms(value) === terms(p.answer);
+  // Exact equivalence already holds. Require one positive integer monomial
+  // per power, independent of order and an explicit coefficient of one.
+  const powers = new Set();
+  return value.replace(/^\+/, '').split('+').every(term => {
+    const match = term.match(/^(?:(\d+)\*?)?x(?:\^([1-8]))?$/);
+    if (!match && !/^\d+$/.test(term)) return false;
+    const coefficient = match ? match[1] ?? '1' : term;
+    const power = match ? match[2] ?? '1' : '0';
+    if (!BigInt(coefficient) || powers.has(power)) return false;
+    powers.add(power);
+    return true;
+  });
 }
 
 export function gradeAnswer(p, input) {
@@ -117,7 +137,7 @@ export function gradeAnswer(p, input) {
     };
   if (['linear', 'quadratic'].includes(p.topic) && !s.includes('='))
     s = `x=${s}`;
-  const result = compare(p.answer, s, { showRoots: false });
+  const result = compare(p.answer, s, { showEvidence: false });
   if (result.status !== 'correct' || finished(p, s)) return result;
   return {
     status: 'unfinished',

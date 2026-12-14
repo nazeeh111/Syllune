@@ -150,7 +150,26 @@ test('completion respects task form without requiring the answer key spelling', 
 test('practice follows the problem in the failed transition', () => {
   assert.equal(topicForStep('d/dx(x^2)', 'x'), 'derivative');
   assert.equal(topicForStep('x²=4', 'x=2'), 'quadratic');
+  assert.equal(topicForStep('(x+2)(x-1)=0', 'x=1'), 'quadratic');
+  assert.equal(topicForStep('x*x=9', 'x=3'), 'quadratic');
   assert.equal(topicForStep('1/3 + 1/6', '2/9'), 'fractions');
   assert.equal(topicForStep('(x+1)^2', 'x^2+1'), 'expand');
   assert.equal(topicForStep('3x=6', 'x=3'), 'linear');
+});
+
+test('form checks allow explicit coefficients but no duplicate powers or leaked worked answers', () => {
+  const expanded = makeProblem('expand', 0);
+  for (const s of ['1*x^2+2*x+1', '01+X²+2X', '2*x^1 + 1 + 1x^2']) {
+    assert.equal(gradeAnswer(expanded, s).status, 'correct', s);
+  }
+  for (const s of ['x²+x+x+1', 'x*x+2*x+1', 'x² + 2x + 1 + 0']) {
+    assert.equal(gradeAnswer(expanded, s).status, 'unfinished', s);
+  }
+  const wrong = gradeAnswer(expanded, 'x²+2x+2');
+  assert.equal(wrong.status, 'incorrect');
+  assert.equal(wrong.witness, undefined);
+  const fraction = makeProblem('fractions', 1);
+  assert.equal(gradeAnswer(fraction, '01/02').status, 'correct');
+  assert.equal(gradeAnswer(fraction, '03/06').status, 'unfinished');
+  assert.doesNotMatch(gradeAnswer(makeProblem('quadratic', 0), 'x=2').detail, /Lost x|Added x/);
 });

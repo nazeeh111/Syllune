@@ -330,7 +330,7 @@ function renderNotebooks() {
     const button = el('button', 'book-button', b.title);
     button.onclick = () => selectPage(b.id, b.pages[0].id);
     head.append(button);
-    const rename = el('button', 'icon-button rename-book', '✎');
+    const rename = el('button', 'icon-button rename-book', 'Rename');
     rename.setAttribute('aria-label', 'Rename ' + b.title);
     rename.onclick = () => {
       const name = prompt('Notebook name', b.title);
@@ -448,6 +448,20 @@ function runCheck({ focusResult = false } = {}) {
       el('h4', '', step.title),
       el('p', '', step.detail),
     );
+    if (step.witness) {
+      const { kind, x, before, after } = step.witness;
+      const table = el('table', 'step-witness');
+      table.append(el('caption', '', `${kind === 'domain' ? 'Domain' : 'Values'} at x = ${x}`));
+      const body = el('tbody');
+      for (const [number, value] of [[i, before], [i + 1, after]]) {
+        const row = el('tr'), heading = el('th', '', `Step ${number}`);
+        heading.scope = 'row';
+        row.append(heading, el('td', '', value));
+        body.append(row);
+      }
+      table.append(body);
+      card.append(table);
+    }
     const actions = el('div', 'review-actions');
     const edit = el('button', 'text-button edit-step', `Edit step ${i + 1} ↗`);
     edit.onclick = () => {
@@ -456,8 +470,8 @@ function runCheck({ focusResult = false } = {}) {
         transcript.setSelectionRange(...starts[i]);
     };
     actions.append(edit);
-    if (step.hint && step.status === 'incorrect') {
-      card.append(el('p', '', step.hint));
+    if (step.hint && step.status === 'incorrect') card.append(el('p', '', step.hint));
+    if (step.hint && step.status === 'incorrect' && step.witness?.kind !== 'domain') {
       const practice = el('button', 'text-button', 'Practice this idea →');
       practice.onclick = () => {
         topic = topicForStep(steps[i - 1].line, step.line);
@@ -565,7 +579,10 @@ function grade() {
     el('p', '', good ? problem.explanation : r.detail),
   );
   box.append(card);
-  if (r.status === 'unverified' || r.status === 'unfinished') return;
+  if (r.status === 'unverified' || r.status === 'unfinished') {
+    $('practice-answer').focus();
+    return;
+  }
   state.attempts.push({
     id: uid(),
     topic,
@@ -1117,6 +1134,7 @@ $('print-page').onclick = () => {
 };
 $('grade').onclick = grade;
 $('practice-answer').oninput = () => {
+  if ($('practice-answer').readOnly) return;
   $('practice-feedback').replaceChildren();
   graded = false;
   $('grade').disabled = false;
