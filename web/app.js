@@ -1140,7 +1140,11 @@ $('practice-answer').oninput = () => {
   $('grade').disabled = false;
 };
 $('practice-answer').onkeydown = (e) => {
-  if (e.key === 'Enter') grade();
+  if (e.key !== 'Enter' || e.isComposing) return;
+  // Grading can move focus to Next problem. Consume this Enter before the
+  // browser dispatches its default activation to the newly focused button.
+  e.preventDefault();
+  if (!e.repeat) grade();
 };
 $('hint').onclick = () => {
   $('hint-text').hidden = false;

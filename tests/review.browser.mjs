@@ -73,6 +73,9 @@ async function inspect(browser, width) {
   const a = Number(match[1]), b = Number(match[2]);
   await input.fill(`${a*b} + ${a+b}x + x²`);
   await input.press('Enter');
+  assert.equal(await p.locator('#problem-prompt').innerText(), prompt);
+  assert.match(await p.locator('#practice-feedback').innerText(), /That clicks/);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'next-problem');
   await p.locator('#next-problem:focus').waitFor();
   assert.equal(await input.evaluate(field => field.readOnly), true);
   assert.deepEqual((await saved()).attempts.map(a => a.correct), [false,true]);
