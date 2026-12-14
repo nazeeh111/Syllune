@@ -191,6 +191,9 @@ export function mergeBackup(current, incoming) {
     book.pages.forEach((p) => (p.id = uid()));
     s.notebooks.push(book);
   }
+  // Keep local scheduling decisions. Fill topics that would otherwise
+  // lose their existing due date during a restore to a fresh workspace.
+  s.reviews = { ...structuredClone(incoming.reviews), ...s.reviews };
   s.attempts = [
     ...s.attempts,
     ...incoming.attempts.map((a) => ({ ...a, id: uid() })),

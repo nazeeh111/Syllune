@@ -184,6 +184,7 @@ select:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.control-icon { width: 18px; height: 18px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .rename-book {
   font-size: 12px;
 }
@@ -436,8 +437,8 @@ p {
   border: 3px solid var(--panel);
   outline: 1px solid transparent;
   border-radius: 50%;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   background: var(--swatch);
   padding: 0;
   margin: 0 1px;
@@ -581,7 +582,7 @@ p {
 }
 .switch input {
   width: 30px;
-  height: 17px;
+  height: 24px;
   accent-color: var(--accent);
 }
 .transcript-heading {
@@ -591,12 +592,14 @@ p {
   margin-bottom: 7px;
 }
 .transcript-heading label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 .transcript-heading .text-button {
-  font-size: 9px;
-  padding: 4px 0;
+  font-size: 13px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
 }
 textarea {
   width: 100%;
@@ -761,6 +764,17 @@ textarea::placeholder {
     monospace;
   color: var(--ink);
 }
+#practice-instructions {
+  margin: 0 0 20px;
+  line-height: 1.6;
+  font-size: 15px;
+}
+#practice-feedback .step-result h3 {
+  margin: 0 0 8px;
+  font: 400 22px/1.25 Georgia, serif;
+}
+#practice-feedback .step-result p { font-size: 14px; }
+.step-result p { overflow-wrap: anywhere; }
 .practice-actions {
   display: flex;
   gap: 10px;
@@ -1504,7 +1518,7 @@ dialog > p {
   .toolbar { min-height: 49px; padding: 7px 8px; gap: 0; }
   .tool { width: 30px; height: 32px; }
   .toolbar .tool-group { padding-right: 5px; gap: 1px; }
-  .swatch { width: 19px; height: 19px; }
+  .swatch { margin-inline: 0; }
   .paper-caption { min-height: 34px; padding: 0 12px; }
   .paper-caption .mini-label { font-size: 8px; }
   .paper-footer { height: 35px; }
@@ -1531,3 +1545,32 @@ dialog > p {
 .blank-hint .typed-entry { pointer-events: auto; display: inline-block; padding: 8px; color: #2249b6; text-underline-offset: 3px; }
 #transcript { scroll-margin-top: 90px; }
 .heading-actions { flex-wrap: wrap; }
+
+/* Show the first disagreement with the same two line numbers as the transcript. */
+.step-witness {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.step-witness caption {
+  font-weight: 650;
+  text-align: left;
+  padding-bottom: 6px;
+  font-size: 13px;
+}
+.step-witness th, .step-witness td {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+  text-align: left;
+}
+.step-witness th { width: 36%; font-size: 12px; font-weight: 500; }
+.step-witness td { font: 600 17px/1.4 Georgia, serif; overflow-wrap: anywhere; }
+.step-result p, .step-result .text-button { font-size: 13px; }
+@media (max-width: 360px) {
+  .toolbar { flex-wrap: wrap; }
+  .toolbar .tool-group { margin-right: 2px; padding-right: 2px; }
+  .toolbar .tool { width: 28px; padding-inline: 4px; }
+}

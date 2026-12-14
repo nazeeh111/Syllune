@@ -12,7 +12,7 @@ A failed save reports that the newest changes remain in memory. Export a backup 
 
 ## Export and import
 
-Backups are versioned JSON. Import validates structure, sizes, finite coordinates and identifiers before applying changes. It adds renamed copies with fresh identifiers and preserves current notebooks. If the merged workspace cannot be saved, the current workspace remains active. A backup carries handwriting and images; share it only with people you intend to give that data to.
+Backups are versioned JSON. Import validates structure, sizes, finite coordinates and identifiers before applying changes. It adds renamed copies with fresh identifiers and preserves current notebooks. Review schedules fill previously absent topics. If both workspaces have a schedule for a topic, the current schedule remains in place. If the merged workspace cannot be saved, the current workspace remains active. A backup carries handwriting and images; share it only with people you intend to give that data to.
 
 PNG export is a page image. Print / PDF exports the currently selected page through your browser. Neither substitutes for an editable JSON backup.
 

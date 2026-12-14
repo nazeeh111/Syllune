@@ -23,6 +23,17 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Check step evidence and practice recovery at four widths
+        run: |
+          npm install --prefix "$RUNNER_TEMP/review" --no-save --ignore-scripts axe-core@4.12.1
+          NODE_PATH="$RUNNER_TEMP/review/node_modules" node tests/review.browser.mjs
+      - name: Keep synthetic notebook views for review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: syllune-review
+          path: work/screens/*.png
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

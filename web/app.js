@@ -11,6 +11,8 @@ import {
 } from './storage.js';
 import {
   TOPICS,
+  INSTRUCTIONS,
+  topicForStep,
   makeProblem,
   gradeAnswer,
   scheduleReview,
@@ -328,7 +330,7 @@ function renderNotebooks() {
     const button = el('button', 'book-button', b.title);
     button.onclick = () => selectPage(b.id, b.pages[0].id);
     head.append(button);
-    const rename = el('button', 'icon-button rename-book', '✎');
+    const rename = el('button', 'icon-button rename-book', 'Rename');
     rename.setAttribute('aria-label', 'Rename ' + b.title);
     rename.onclick = () => {
       const name = prompt('Notebook name', b.title);
@@ -446,6 +448,20 @@ function runCheck({ focusResult = false } = {}) {
       el('h4', '', step.title),
       el('p', '', step.detail),
     );
+    if (step.witness) {
+      const { kind, x, before, after } = step.witness;
+      const table = el('table', 'step-witness');
+      table.append(el('caption', '', `${kind === 'domain' ? 'Domain' : 'Values'} at x = ${x}`));
+      const body = el('tbody');
+      for (const [number, value] of [[i, before], [i + 1, after]]) {
+        const row = el('tr'), heading = el('th', '', `Step ${number}`);
+        heading.scope = 'row';
+        row.append(heading, el('td', '', value));
+        body.append(row);
+      }
+      table.append(body);
+      card.append(table);
+    }
     const actions = el('div', 'review-actions');
     const edit = el('button', 'text-button edit-step', `Edit step ${i + 1} ↗`);
     edit.onclick = () => {
@@ -454,18 +470,13 @@ function runCheck({ focusResult = false } = {}) {
         transcript.setSelectionRange(...starts[i]);
     };
     actions.append(edit);
-    if (step.hint && step.status === 'incorrect') {
-      card.append(el('p', '', step.hint));
+    if (step.hint && step.status === 'incorrect') card.append(el('p', '', step.hint));
+    const related = i && step.status === 'incorrect'
+      ? topicForStep(steps[i - 1].line, step.line, step) : null;
+    if (related) {
       const practice = el('button', 'text-button', 'Practice this idea →');
       practice.onclick = () => {
-        topic =
-          step.line.includes('^2') || text.includes('^2')
-            ? 'quadratic'
-            : text.includes('d/dx')
-              ? 'derivative'
-              : text.includes('=')
-                ? 'linear'
-                : 'expand';
+        topic = related;
         nextProblem();
         showView('practice');
         $('problem-prompt').focus();
@@ -514,12 +525,14 @@ function nextProblem() {
   $('grade').disabled = false;
   $('hint').disabled = false;
   $('practice-answer').value = '';
+  $('practice-answer').readOnly = false;
+  $('practice-instructions').textContent = INSTRUCTIONS[topic];
   $('practice-feedback').replaceChildren();
   $('hint-text').hidden = true;
   $('solution').open = false;
   $('solution-text').textContent = problem.explanation;
   $('problem-prompt').textContent = problem.prompt;
-  $('practice-topic').textContent = TOPICS[topic].toUpperCase();
+  $('practice-topic').textContent = TOPICS[topic];
   $('practice-index').textContent = String(problemNumber++).padStart(2, '0');
   renderTopics();
 }
@@ -535,6 +548,7 @@ function renderTopics() {
     btn.onclick = () => {
       topic = key;
       nextProblem();
+      $('problem-prompt').focus();
     };
     $('topic-list').append(btn);
   }
@@ -558,14 +572,19 @@ function grade() {
       '',
       good
         ? 'That clicks.'
-        : r.status === 'unverified'
-          ? 'Let’s review the notation.'
-          : 'One more look.',
+        : r.status === 'unfinished'
+          ? 'Equivalent so far. One step left.'
+          : r.status === 'unverified'
+            ? 'Let’s review the notation.'
+            : 'One more look.',
     ),
     el('p', '', good ? problem.explanation : r.detail),
   );
   box.append(card);
-  if (r.status === 'unverified') return;
+  if (r.status === 'unverified' || r.status === 'unfinished') {
+    $('practice-answer').focus();
+    return;
+  }
   state.attempts.push({
     id: uid(),
     topic,
@@ -576,8 +595,10 @@ function grade() {
   if (state.attempts.length > 10000) state.attempts.shift();
   state.reviews[topic] = scheduleReview(state.reviews[topic]?.level || 0, good);
   persist();
-  graded = good;
-  $('grade').disabled = good;
+  graded = true;
+  $('practice-answer').readOnly = good;
+  $(good ? 'next-problem' : 'practice-answer').focus();
+  $('grade').disabled = true;
   renderReviews();
 }
 function renderReviews() {
@@ -1115,11 +1136,17 @@ $('print-page').onclick = () => {
 };
 $('grade').onclick = grade;
 $('practice-answer').oninput = () => {
+  if ($('practice-answer').readOnly) return;
+  $('practice-feedback').replaceChildren();
   graded = false;
   $('grade').disabled = false;
 };
 $('practice-answer').onkeydown = (e) => {
-  if (e.key === 'Enter') grade();
+  if (e.key !== 'Enter' || e.isComposing) return;
+  // Grading can move focus to Next problem. Consume this Enter before the
+  // browser dispatches its default activation to the newly focused button.
+  e.preventDefault();
+  if (!e.repeat) grade();
 };
 $('hint').onclick = () => {
   $('hint-text').hidden = false;
@@ -1127,7 +1154,10 @@ $('hint').onclick = () => {
     problem.hints[Math.min(hintNumber++, problem.hints.length - 1)];
   $('hint').disabled = hintNumber >= problem.hints.length;
 };
-$('next-problem').onclick = nextProblem;
+$('next-problem').onclick = () => {
+  nextProblem();
+  $('problem-prompt').focus();
+};
 $('timer-toggle').onclick = () => {
   if (state.focus.end) {
     state.focus.remaining = Math.max(

@@ -116,3 +116,75 @@ test('raw line bounds reject excess whitespace before splitting alternatives or 
   assert.equal(compare('x=1  OR  x=2', 'x^2-3x+2 = 0').status, 'correct');
   assert.equal(compare('x/x', '1  WHERE  x != 0').status, 'correct');
 });
+
+test('error messages show exact rational witnesses without guessing irrational roots', () => {
+  const { detail } = compare('2x+6=14', '2x=20');
+  assert.match(detail, /Lost x = 4/);
+  assert.match(detail, /Added x = 10/);
+  assert.match(compare('x^2=4', 'x=2').detail, /Lost x = -2/);
+  assert.match(compare('x^2=2', 'x=2').detail, /solution set changed/);
+  assert.doesNotMatch(compare('x^2=2', 'x=2').detail, /quadratic:/);
+});
+
+test('failed expression steps carry exact substitution evidence outside excluded points', () => {
+  const first = compare('(x+2)(x+3)', 'x²+6x+6');
+  assert.deepEqual(first.witness, {kind: 'value', x: '1', before: '12', after: '13'});
+  const delayed = compare('1/x', 'x where x != 0');
+  assert.deepEqual(delayed.witness, {kind: 'value', x: '2', before: '1/2', after: '2'});
+  const derivative = compare('d/dx(3x^2)', '3x');
+  assert.deepEqual(derivative.witness, {kind: 'value', x: '1', before: '6', after: '3'});
+  const work = checkWork('1/x\n\nx where x != 0\n0');
+  assert.equal(work.steps[2].status, 'blocked');
+  assert.deepEqual(work.steps[1].witness, delayed.witness);
+  assert.equal(work.steps[2].witness, undefined);
+  assert.equal(compare('x+1', '1+x').witness, undefined);
+  assert.equal(compare('1/x', 'x where x != 0', {showEvidence:false}).witness, undefined);
+});
+
+test('domain counterexamples distinguish cancellation, restrictions and irrational holes', () => {
+  assert.deepEqual(compare('(x²-1)/(x-1)', 'x+1').witness,
+    {kind: 'domain', x: '1', before: 'Excluded', after: 'Allowed'});
+  assert.deepEqual(compare('x+1', 'x+1 where x != 1/3').witness,
+    {kind: 'domain', x: '1/3', before: 'Allowed', after: 'Excluded'});
+  const irrational = compare('(x^2-2)/(x^2-2)', '1');
+  assert.equal(irrational.status, 'incorrect');
+  assert.equal(irrational.witness, undefined);
+  assert.doesNotMatch(irrational.detail, /quadratic:/);
+  const exact = compare('(x²-1)/(x-1)', 'x+1 where x != 1');
+  assert.equal(exact.status, 'correct');
+  assert.equal(exact.witness, undefined);
+});
+
+test('display overflow never weakens a symbolic disagreement', () => {
+  const restrict = ' where x != 0, 1, -1';
+  const huge = `(${'9'.repeat(20)}x)^8`;
+  const result = compare(huge + restrict, '0' + restrict);
+  assert.equal(result.status, 'incorrect');
+  assert.equal(result.witness, undefined);
+});
+
+test('a suggested restriction is checked against the whole proposed line', () => {
+  const original = '(x²-9)/(x-3)';
+  assert.match(compare(original, 'x+3').hint, /where x != 3/);
+  assert.doesNotMatch(compare(original, 'x+4').hint, /Add/);
+  assert.doesNotMatch(compare('x+3', original).hint, /Add/);
+  assert.match(compare(original + ' where x != 0', 'x+3 where x != 0').hint, /, 3/);
+  assert.doesNotMatch(compare(original + ' where x != 0', 'x+3').hint, /Add/);
+  assert.doesNotMatch(compare(original, 'x+3', {showEvidence:false}).hint, /Add/);
+});
+
+test('integer arithmetic independently checks every displayed substitution on shifted quadratics', () => {
+  for (let a = -4; a <= 4; a++) {
+    for (let b = -4; b <= 4; b++) {
+      const source = `(x+(${a}))(x+(${b}))`;
+      const changed = `x^2+(${a+b+1})x+(${a*b})`;
+      const result = compare(source, changed);
+      assert.equal(result.status, 'incorrect');
+      const {x, before, after} = result.witness;
+      const n = Number(x);
+      assert.equal(before, String((n+a)*(n+b)));
+      assert.equal(after, String(n*n+(a+b+1)*n+a*b));
+      assert.notEqual(before, after);
+    }
+  }
+});

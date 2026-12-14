@@ -2,7 +2,7 @@
 
 Write by hand, check supported math steps, and practice the step that needs another look. Syllune keeps your notebook, editable transcript and exact-check feedback together.
 
-[Open the current studio](https://nazeeh111.github.io/Syllune/) · [Run current source](#start-in-seconds) · [Checking guide](docs/CHECKING.md) · [Privacy and recovery](docs/PRIVACY.md)
+[Open the hosted studio](https://nazeeh111.github.io/Syllune/) · [Run current source](#start-in-seconds) · [Checking guide](docs/CHECKING.md) · [Privacy and recovery](docs/PRIVACY.md)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/presentation/journey-mobile.png">
@@ -77,6 +77,16 @@ Questions, this page’s transcript and recent conversation go only to the fixed
 
 ## What a check means
 
+Try these lines in **Step transcript**, then press Ctrl+Enter or ⌘+Enter.
+
+```text
+(x+2)(x+3)
+x²+6x+6
+```
+
+The margin focuses **Review step 2**. At `x = 1` the first expression gives **12** and the second gives **13**. Choose **Edit step 2** and replace `6x` with `5x`. Check again to verify the identity. The comparison uses exact algebra. A displayed substitution illustrates a failure, and no number of matching samples earns a Pass.
+
+
 Syllune supports exact rational arithmetic, polynomial expressions in **x** through degree 8, linear and quadratic equations over the reals, polynomial derivatives written as `d/dx(...)`, and bounded rational expressions and equations with domain checks.
 
 ```text
@@ -85,19 +95,23 @@ Syllune supports exact rational arithmetic, polynomial expressions in **x** thro
 x = 4
 ```
 
-Both transitions hold. Changing the second line to `2x = 20` flags that line. `x^2 = 4` followed only by `x = 2` flags a lost solution; use `x = -2 or x = 2`.
+Both transitions hold. In this checkout, changing the second line to `2x = 20` shows exactly what changed. The margin reports **Lost x = 4. Added x = 10.** For `x^2 = 4` followed by `x = 2`, it identifies the missing root `-2`. Try `x = -2 or x = 2` to keep both.
 
-Simplifying `(x^2-1)/(x-1)` to `x+1` would add an input where the original was undefined. The margin flags that change. Choose **Edit step**, then write `x+1 where x != 1` to keep the domain.
+**Practice goes one step further.** In the notebook, `1/3 + 1/6` and `3/6` have equal value. In a fraction exercise asking for lowest terms, `3/6` earns an invitation to finish. Entering `1/2` or `0.5` completes it. The unfinished step changes neither your history nor your next review. This behavior is covered by the [practice checks](tests/data.test.mjs) in this source tree.
+
+Simplifying `(x^2-1)/(x-1)` to `x+1` would add an input where the original was undefined. The margin shows that `1` changed from excluded to allowed. It checks a suggested restriction against the entire proposed line before showing it. Choose **Edit step**, then write `x+1 where x != 1` to keep the domain.
 
 **Unverified means unverified.** General trigonometry, inequalities, multiple variables and nonproportional higher-degree equations need a broader solver. Syllune compares the lines you provide; it does not prove that the starting problem was transcribed correctly. OCR confidence is not mathematical certainty. Read [the full checking guide](docs/CHECKING.md).
 
 ## Keep your work portable
 
-Use **Settings & backups → Export backup** before clearing browser data or changing devices. Import adds copies of notebooks and retains existing notebooks. PNG export contains ink and images; Print / PDF uses the current page. Hosted and local studios have separate browser storage. Private browsing and storage quotas can limit persistence. See [privacy and recovery](docs/PRIVACY.md).
+Use **Settings & backups → Export backup** before clearing browser data or changing devices. Import adds copies of notebooks and fills in missing review dates. Current notebooks and any existing review schedule for the same topic take priority. PNG export contains ink and images; Print / PDF uses the current page. Hosted and local studios have separate browser storage. Private browsing and storage quotas can limit persistence. See [privacy and recovery](docs/PRIVACY.md).
 
-The workflow GIF and local OCR/tutor captures above were recorded in 1.0.0. The current notebook captures show 1.0.3-dev.1; the earlier 1.0.1 images remain in the repository.
+The workflow GIF and local OCR/tutor captures above were recorded in 1.0.0. The 1.0.3-dev.1 notebook captures predate the substitution table and practice feedback changes. Earlier 1.0.1 images remain available.
 
 ## Develop and verify
+
+The hosted [review journey](tests/review.browser.mjs) uses fresh synthetic notebooks. At four widths it draws a stroke, tests undo and redo, checks quiet feedback without moving focus, follows the keyboard route from a counterexample to expansion practice, repeats an incorrect submission, corrects the answer, reloads and reads back the retained attempts. The seven-day `syllune-review` artifact contains notebook and practice views at 320, 390, 768 and 1440 pixels. Automated axe checks complement manual review of the ink and typed routes.
 
 <p align="center"><a href="https://github.com/nazeeh111/Syllune/actions/workflows/release.yml"><img src="https://github.com/nazeeh111/Syllune/actions/workflows/release.yml/badge.svg" alt="Verification and deployment status"></a> <img src="https://img.shields.io/badge/license-MIT-2249b6" alt="MIT license"> </p>
 
