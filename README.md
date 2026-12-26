@@ -33,6 +33,20 @@ Open **http://127.0.0.1:4319**. No `npm install` is needed to run the app.
 
 Mac recognition additionally needs macOS with Apple Vision and Xcode Command Line Tools (`xcode-select --install`). Click **Read ink**, review and edit the suggested transcript, choose **Use reviewed transcript**, then **Check my steps**. Changing the page, ink or typed transcript cancels an obsolete reading. The first recognition request compiles the small native helper locally. Windows and Linux support the complete ink/typed-check/practice workflow; native recognition is unavailable there. The hosted app does not connect to your localhost companion.
 
+### Recheck a notebook backup from the terminal
+
+Exported backups can be checked without opening the studio. With Node.js 22 or newer, from the repository root:
+
+```sh
+node examples/notebook_backup_check.mjs
+```
+
+With no argument, the script runs Syllune's own checker on the bundled worked notebook and replays the recorded readings from the journey above, including the raw Apple Vision reading that used a Cyrillic letter in place of Latin x. To check your own export, pass its path:
+
+```sh
+node examples/notebook_backup_check.mjs path/to/backup.json
+```
+
 ## A studio that stays out of your way
 
 - **Ink that belongs to you.** Pressure-aware pen, eraser, selection and movement, undo/redo, paper styles, images and page zoom. Organize notebooks and rename pages.
